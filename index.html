@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Фёрби Тамагочи • QR</title>
+  <style>
+    :root {
+      --bg: #fff5fa;
+      --card: #ffffff;
+      --pink: #ff5ca8;
+      --purple: #7b4bff;
+      --mint: #2ec4b6;
+      --text: #2a1e35;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #ffe3f1, var(--bg));
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(123, 75, 255, 0.14);
+      border: 3px solid #ffd1e8;
+    }
+    .top {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      flex: 1;
+      border: 2px solid #ffd1e8;
+      background: #fff8fc;
+      border-radius: 16px;
+      padding: 10px 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      border-color: transparent;
+    }
+    .stage {
+      background: linear-gradient(180deg, #eefbff, #fff6fb);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .furby {
+      font-size: 84px;
+      transition: transform 0.2s ease;
+      user-select: none;
+      cursor: pointer;
+    }
+    .furby.bounce { transform: scale(1.14) rotate(-4deg); }
+    .badge {
+      margin-top: 8px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .status {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+    .bars {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 84px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .track {
+      height: 12px;
+      background: #f1e8f5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      width: 80%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .actions {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button.act {
+      border: none;
+      border-radius: 16px;
+      padding: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      background: #f7efff;
+      color: var(--text);
+    }
+    button.act.primary {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #ff85b3, #ff5ca8);
+      color: #fff;
+    }
+    .coins {
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--purple);
+    }
+    .coin-target {
+      position: absolute;
+      font-size: 30px;
+      cursor: pointer;
+      animation: pop 0.3s ease;
+    }
+    @keyframes pop {
+      from { transform: scale(0.3); }
+      to { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <button class="tab active" data-pet="du-boo">🐣 DU-BOO</button>
+      <button class="tab" data-pet="doo-kon">✨ DOO-KON</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="furby" id="furby">🦉</div>
+      <div class="badge" id="petName">Furby: DU-BOO</div>
+      <div class="status" id="petStatus">Готов играть!</div>
+    </div>
+
+    <div class="bars">
+      <div class="bar-row">
+        <span>🍓 Сытость</span>
+        <div class="track"><div class="fill" id="hungerBar" style="background:#ff6b9d"></div></div>
+        <span id="hungerVal">80</span>
+      </div>
+      <div class="bar-row">
+        <span>💖 Настроение</span>
+        <div class="track"><div class="fill" id="moodBar" style="background:#7b4bff"></div></div>
+        <span id="moodVal">80</span>
+      </div>
+      <div class="bar-row">
+        <span>⚡ Энергия</span>
+        <div class="track"><div class="fill" id="energyBar" style="background:#2ec4b6"></div></div>
+        <span id="energyVal">80</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="act" id="feedBtn">🍓 Покормить</button>
+      <button class="act" id="petBtn">🖐️ Погладить</button>
+      <button class="act" id="sleepBtn">😴 Поспать</button>
+      <button class="act" id="gameBtn">🎯 Лови звёзды</button>
+      <button class="act primary" id="hatchBtn">🥚 Вылупить / Сюрприз</button>
+    </div>
+
+    <div class="coins">⭐ Звёзд в игре: <span id="stars">0</span></div>
+  </div>
+
+  <script>
+    const PETS = {
+      'du-boo': { title: 'Furby: DU-BOO', icon: '🐣', sleepIcon: '💤' },
+      'doo-kon': { title: 'Фёрблинг: DOO-KON', icon: '👾', sleepIcon: '🌙' }
+    };
+
+    const params = new URLSearchParams(location.search);
+    let current = PETS[params.get('pet')] ? params.get('pet') : 'du-boo';
+
+    const defaultState = () => ({
+      hunger: 80,
+      mood: 80,
+      energy: 80,
+      stars: 0,
+      sleeping: false
+    });
+
+    let state = JSON.parse(localStorage.getItem('furby_qr_' + current) || 'null') || defaultState();
+
+    const $ = (id) => document.getElementById(id);
+
+    function save() {
+      localStorage.setItem('furby_qr_' + current, JSON.stringify(state));
+    }
+
+    function clamp(n) {
+      return Math.max(0, Math.min(100, Math.round(n)));
+    }
+
+    function render() {
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.pet === current);
+      });
+      const pet = PETS[current];
+      $('petName').textContent = pet.title;
+      $('furby').textContent = state.sleeping ? pet.sleepIcon : pet.icon;
+
+      $('hungerBar').style.width = state.hunger + '%';
+      $('moodBar').style.width = state.mood + '%';
+      $('energyBar').style.width = state.energy + '%';
+
+      $('hungerVal').textContent = state.hunger;
+      $('moodVal').textContent = state.mood;
+      $('energyVal').textContent = state.energy;
+      $('stars').textContent = state.stars;
+
+      if (state.sleeping) $('petStatus').textContent = 'Спит и видит сны...';
+      else if (state.hunger < 30) $('petStatus').textContent = 'Хочет вкусняшек!';
+      else if (state.mood < 30) $('petStatus').textContent = 'Скучает, погладь меня!';
+      else $('petStatus').textContent = 'Счастлив и готов к ярмарке!';
+    }
+
+    function bounce(msg) {
+      const el = $('furby');
+      el.classList.add('bounce');
+      $('petStatus').textContent = msg;
+      setTimeout(() => el.classList.remove('bounce'), 240);
+    }
+
+    function switchPet(next) {
+      current = next;
+      state = JSON.parse(localStorage.getItem('furby_qr_' + current) || 'null') || defaultState();
+      render();
+    }
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => switchPet(t.dataset.pet));
+    });
+
+    $('feedBtn').onclick = () => {
+      state.sleeping = false;
+      state.hunger = clamp(state.hunger + 20);
+      state.mood = clamp(state.mood + 5);
+      save(); render(); bounce('Ням-ням! Ягодный перекус!');
+    };
+
+    $('petBtn').onclick = () => {
+      state.sleeping = false;
+      state.mood = clamp(state.mood + 20);
+      save(); render(); bounce('Мурр! Так приятно!');
+    };
+
+    $('sleepBtn').onclick = () => {
+      state.sleeping = !state.sleeping;
+      if (state.sleeping) state.energy = clamp(state.energy + 25);
+      save(); render();
+    };
+
+    $('hatchBtn').onclick = () => {
+      const phrases = [
+        'Тебе выпал редкий режим вечеринки! 🎉',
+        'Секретный голос активирован! ✨',
+        'Бонус +10 звёзд за удачу из капсулы! 🥚'
+      ];
+      state.stars += 10;
+      state.mood = clamp(state.mood + 15);
+      save(); render();
+      bounce(phrases[Math.floor(Math.random() * phrases.length)]);
+    };
+
+    $('gameBtn').onclick = () => {
+      const stage = $('stage');
+      let caught = 0;
+      const timer = setInterval(() => {
+        const star = document.createElement('div');
+        star.className = 'coin-target';
+        star.textContent = '⭐';
+        star.style.left = (12 + Math.random() * 72) + '%';
+        star.style.top = (12 + Math.random() * 68) + '%';
+        star.onclick = () => {
+          caught++;
+          state.stars += 2;
+          state.mood = clamp(state.mood + 4);
+          star.remove();
+          save(); render();
+        };
+        stage.appendChild(star);
+        setTimeout(() => star.remove(), 900);
+      }, 420);
+
+      $('petStatus').textContent = 'Лови звёзды 5 секунд!';
+      setTimeout(() => {
+        clearInterval(timer);
+        $('petStatus').textContent = `Поймано звёзд: ${caught}!`;
+      }, 5000);
+    };
+
+    $('furby').onclick = () => $('petBtn').click();
+
+    setInterval(() => {
+      if (state.sleeping) {
+        state.energy = clamp(state.energy + 2);
+      } else {
+        state.hunger = clamp(state.hunger - 2);
+        state.mood = clamp(state.mood - 1);
+        state.energy = clamp(state.energy - 1);
+      }
+      save(); render();
+    }, 8000);
+
+    render();
+  </script>
+</body>
+</html>
